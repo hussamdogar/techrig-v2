@@ -7,7 +7,7 @@
  * descriptive navigation names from shared/page-briefs/global-footer.md.
  */
 import type { IconName } from "@/components/icons";
-import type { QuickBuyServiceKey } from "@/lib/services-registry";
+import { SERVICES, UCR_GOV_FEE_BRACKETS, type QuickBuyServiceKey } from "@/lib/services-registry";
 
 export type NavLink = {
   slug: string;
@@ -74,8 +74,8 @@ export const legalNav: NavLink[] = [
  * services.md exactly. **Standalone (a la carte) prices only** (Pricing v2,
  * client-pricing-v2-2026-07-10.md §2). Compliance packages and their in-bundle
  * prices were retired from the site on 2026-10-08. `kind`:
- *  - flat:   a fixed Tech Rig service fee (e.g. BOC-3 $50).
- *  - from:   a service-fee floor (e.g. UCR from $54).
+ *  - flat:   a fixed Tech Rig service fee (e.g. BOC-3 $65).
+ *  - from:   a price floor (e.g. UCR from $88, government fee included).
  *  - quote:  "Contact for quote" (LLC, consultancy).
  *  - verify: service fee not yet confirmed in services.md. Rendered as "to be
  *            confirmed", never an invented number, until the client supplies it.
@@ -95,8 +95,10 @@ export const pricing: Record<string, Price> = {
   // "+ government fee" (client QA 2026-06 / services.md).
   "/dot-registration/": { kind: "flat", amount: 300 },
   "/mc-registration/": { kind: "flat", amount: 650, govFee: true },
-  "/boc-3-filing/": { kind: "flat", amount: 50 },
-  "/ucr-registration/": { kind: "from", amount: 54, govFee: true },
+  "/boc-3-filing/": { kind: "flat", amount: SERVICES["boc-3"].standalonePrice },
+  // UCR shows one total with the government fee folded in (owner, 2026-12-03):
+  // the 0-2 bracket's fee plus its government fee, so no "+ gov fee" note.
+  "/ucr-registration/": { kind: "from", amount: UCR_GOV_FEE_BRACKETS[0].serviceFee + UCR_GOV_FEE_BRACKETS[0].govFee },
   "/mcs-150-biennial-update/": { kind: "flat", amount: 125 },
   "/usdot-correction/": { kind: "flat", amount: 125 },
   "/motus-migration/": { kind: "flat", amount: 125 },

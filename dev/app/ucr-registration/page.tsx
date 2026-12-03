@@ -26,6 +26,7 @@ import {
   serviceNode,
 } from "@/lib/schema";
 import { pricing } from "@/lib/services";
+import { UCR_GOV_FEE_BRACKETS } from "@/lib/services-registry";
 
 // Primary file CTA routes into the quick-buy USDOT confirm-and-pay flow (no
 // account, no multi-step form).
@@ -60,20 +61,25 @@ const ucrSteps: Step[] = [
   { label: "Renews annually", status: "Every year", state: "progress", icon: "clock" },
 ];
 
-// Government fee per fleet-size bracket (the UCR program fee). Display rule:
-// show the government brackets and the Tech Rig filing fee as SEPARATE lines,
-// not combined totals.
+// Total price per fleet-size bracket. Display rule (owner, 2026-12-03): one
+// number per bracket, our fee plus the UCR government fee, never "fee + gov
+// fee". Derived from UCR_GOV_FEE_BRACKETS so it always matches checkout.
 // Bracket = number of qualifying commercial vehicles; an operation running only
 // non-CMVs stays in 0-2 even with more than two of them. Re-verify the
 // government portion against the official UCR Plan schedule each registration year.
-const brackets = [
-  { size: "0 to 2 (and brokers / leasing)", fee: "$46" },
-  { size: "3 to 5", fee: "$138" },
-  { size: "6 to 20", fee: "$276" },
-  { size: "21 to 100", fee: "$963" },
-  { size: "101 to 1,000", fee: "$4,592" },
-  { size: "1,001+", fee: "$44,836" },
-];
+const BRACKET_LABELS: Record<string, string> = {
+  "0-2": "0 to 2 (and brokers / leasing)",
+  "3-5": "3 to 5",
+  "6-20": "6 to 20",
+  "21-100": "21 to 100",
+  "101-1000": "101 to 1,000",
+  "1001+": "1,001+",
+};
+const brackets = UCR_GOV_FEE_BRACKETS.map((b) => ({
+  size: BRACKET_LABELS[b.tier] ?? b.tier,
+  total: `$${(b.serviceFee + b.govFee).toLocaleString("en-US")}`,
+}));
+const smallFleetTotal = brackets[0].total;
 
 // One source feeds both the visible FAQ and the FAQPage schema (verbatim parity).
 const faqs: Faq[] = [
@@ -95,7 +101,7 @@ const faqs: Faq[] = [
   },
   {
     q: "Do I pay the government fee to Tech Rig?",
-    a: "The government fee is separate and goes to the program. Our service fee is for filing it correctly and on time. You see both before you pay.",
+    a: "Yes. Your price already includes the government fee, so you make one payment. We pay the UCR program when we file for you.",
   },
 ];
 
@@ -109,7 +115,7 @@ export default function UcrRegistrationPage() {
             slug: "/ucr-registration/",
             description:
               "Tech Rig files your annual Unified Carrier Registration, confirms the correct fleet bracket, and reminds you before each renewal.",
-            price: 54,
+            price: UCR_GOV_FEE_BRACKETS[0].serviceFee + UCR_GOV_FEE_BRACKETS[0].govFee,
           }),
           breadcrumbNode([
             { name: "Home", slug: "/" },
@@ -212,10 +218,8 @@ export default function UcrRegistrationPage() {
             The government fee is tiered by the number of qualifying commercial
             vehicles you operate, and the brackets jump fast, so a miscount can
             cost you. Brokers and forwarders without vehicles pay the lowest
-            bracket. Plus a separate Tech Rig filing fee (one line, shown apart
-            from the government fee): $54 for the 0 to 2 bracket and $80 for
-            every larger bracket. The brackets for your fleet size are shown
-            below:
+            bracket. Each price below is the full amount you pay us, with the
+            government fee already included:
           </p>
 
           <table className="mt-6 w-full border-collapse text-left">
@@ -225,7 +229,7 @@ export default function UcrRegistrationPage() {
                   Fleet size (vehicles)
                 </th>
                 <th className="py-2 font-display text-sm font-semibold text-ink">
-                  2026 UCR government fee
+                  2026 UCR total (government fee included)
                 </th>
               </tr>
             </thead>
@@ -233,7 +237,7 @@ export default function UcrRegistrationPage() {
               {brackets.map((b) => (
                 <tr key={b.size} className="border-b border-slate/15">
                   <td className="py-2 pr-4 text-slate">{b.size}</td>
-                  <td className="py-2 font-mono tabular-nums text-ink">{b.fee}</td>
+                  <td className="py-2 font-mono tabular-nums text-ink">{b.total}</td>
                 </tr>
               ))}
             </tbody>
@@ -261,21 +265,14 @@ export default function UcrRegistrationPage() {
           <div className="mt-6 flex flex-wrap gap-4">
             <PriceChip
               price={pricing["/ucr-registration/"]}
-              label="UCR filing"
-              govFeeNote="+ gov fee, set by fleet bracket"
+              label="UCR filing, government fee included"
             />
           </div>
 
           <p className="mt-6 text-slate">
-            Tech Rig filing fee: $54 for fleets of 0 to 2 vehicles (plus the
-            $46 government fee), or $80 for larger fleets (plus that
-            bracket&apos;s government fee).
-          </p>
-
-          <p className="mt-6 text-slate">
-            We do not advertise one flat UCR price for every carrier, because the
-            government fee genuinely depends on your fleet size. You see both
-            numbers up front.
+            UCR for 0 to 2 vehicles costs {smallFleetTotal} in total, government
+            fee included. Larger fleets pay the total for their bracket in the
+            table above. One price, one payment, nothing added at checkout.
           </p>
 
           <p className="mt-6">

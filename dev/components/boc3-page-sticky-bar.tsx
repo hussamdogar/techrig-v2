@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { scrollToUsdotForm } from "@/app/lp/_shared/scroll-to-form";
 import { cn } from "@/lib/utils";
+import { SERVICES } from "@/lib/services-registry";
 
 /**
  * Phone-only sticky bar for /boc-3-filing/ (owner, 2026-10-27;
@@ -46,7 +47,7 @@ export function Boc3PageStickyBar() {
     >
       <div className="min-w-0 flex-1">
         <p className="font-display font-bold leading-5 text-ink">File your BOC-3</p>
-        <p className="text-[13px] leading-[18px] text-slate">$50 one time, all 50 states</p>
+        <p className="text-[13px] leading-[18px] text-slate">${SERVICES["boc-3"].standalonePrice} one time, all 50 states</p>
       </div>
       <a
         href="#file"

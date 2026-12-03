@@ -231,8 +231,7 @@ export default function McDotRegistrationPage() {
           </h2>
           <p className="mt-4 text-slate">
             Filed together, the core authority pieces are priced from the
-            individual services. You see the combined value up front, with no
-            government fee folded into a service-fee number.
+            individual services, so you see the combined value up front.
           </p>
 
           {/* Core service-fee chips, single-sourced from services.md. The MC
@@ -250,15 +249,16 @@ export default function McDotRegistrationPage() {
             />
             <PriceChip
               price={pricing["/ucr-registration/"]}
-              label="UCR registration"
-              govFeeNote="+ gov fee, set by fleet bracket"
+              label="UCR registration, government fee included"
             />
           </div>
 
-          {/* Fee separation, explicit and visually distinct from the chips. */}
+          {/* Fee separation, explicit and visually distinct from the chips. UCR
+              is the exception: its chip is one total with the government fee
+              included (owner, 2026-12-03). */}
           <p className="mt-6 text-slate">
-            Government fees and your insurance premium are separate and shown up
-            front.
+            The FMCSA application fee and your insurance premium are separate and
+            shown up front.
           </p>
 
         </Container>

@@ -110,8 +110,9 @@ export function personNode(who: Reviewer) {
 }
 
 /**
- * A Service node for a money page. price is the Tech Rig service fee only, in
- * USD; never the government fee. Omit price for quote/verify services. We do not
+ * A Service node for a money page. price is the lowest price the page shows, in
+ * USD: the Tech Rig service fee, except UCR, whose page shows one total with
+ * the government fee included (owner, 2026-12-03). Omit price for quote/verify services. We do not
  * attach a Review object: the brand rule forbids review/rating markup until a
  * real public profile exists, so E-E-A-T comes from the Person entity in the
  * graph plus the visible "Reviewed by" line.

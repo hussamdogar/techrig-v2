@@ -109,12 +109,12 @@ export const STEP_ORDER: StepKey[] = [
   "review",
 ];
 
-/** Owner-directed price change (2026-09-28): a standalone UCR filing for the
- *  0-2 bracket charges a $54 service fee, so with the $46 government fee the
- *  carrier pays $100 total. Every bracket above 0-2 keeps the normal
- *  `SERVICES.ucr.standalonePrice` ($80) plus its government fee. Bundles
- *  price UCR at this same $54 (no in-bundle discount, see SERVICES.ucr). */
-export const UCR_SMALL_FLEET_STANDALONE_FEE = 54;
+/** Owner-directed price change (2026-12-03): the UCR service fee is tiered by
+ *  fleet bracket (`serviceFee` in UCR_GOV_FEE_BRACKETS below). The 0-2 fee is
+ *  $42, so with the $46 government fee the carrier pays $88 total. Bundles
+ *  price UCR at this same $42 (no in-bundle discount, see SERVICES.ucr).
+ *  History: $54 for 0-2 and $80 above (2026-09-28). */
+export const UCR_SMALL_FLEET_STANDALONE_FEE = 42;
 
 export const SERVICES: Record<ServiceKey, ServiceDef> = {
   usdot: {
@@ -146,12 +146,13 @@ export const SERVICES: Record<ServiceKey, ServiceDef> = {
     name: "BOC-3 filing",
     blurb: "Blanket process-agent designation across all 50 states.",
     priceKind: "flat",
-    // Owner-directed price change (2026-10-28): $50 everywhere, standalone and
+    // Owner-directed price change (2026-12-03): $65 everywhere, standalone and
     // in-bundle (no bundle discount on BOC-3), same as the landing-page lane
     // `boc-3-b` below. History: $100, then $30 (2026-09-28), $100 site-wide
-    // with $30 landing pages (2026-10-05), $45 everywhere (2026-10-07).
-    standalonePrice: 50,
-    bundlePrice: 50,
+    // with $30 landing pages (2026-10-05), $45 everywhere (2026-10-07), $50
+    // everywhere (2026-10-28).
+    standalonePrice: 65,
+    bundlePrice: 65,
     requiredSteps: ["carrier-identity", "service-specifics"],
     expectedTimeline: "Same business day when ordered with your information during business hours",
   },
@@ -161,7 +162,8 @@ export const SERVICES: Record<ServiceKey, ServiceDef> = {
    *  eligibility, and GA4 events never mix with the site-wide `boc-3`.
    *  History: $70 price test on /lp/filing-boc3/ (2026-09-14); $30 for both
    *  landing pages while the site was $100 (2026-10-05); the same as
-   *  `boc-3` since 2026-10-07 ($45, then $50 from 2026-10-28). To test a different price on one landing page again,
+   *  `boc-3` since 2026-10-07 ($45, then $50 from 2026-10-28, $65 from
+   *  2026-12-03). To test a different price on one landing page again,
    *  point that page's route file back at `boc-3` or a new key. Quick-buy
    *  only — never appears in /apply or the four fixed bundles. */
   "boc-3-b": {
@@ -169,8 +171,8 @@ export const SERVICES: Record<ServiceKey, ServiceDef> = {
     name: "BOC-3 filing",
     blurb: "Blanket process-agent designation across all 50 states.",
     priceKind: "flat",
-    standalonePrice: 50,
-    bundlePrice: 50,
+    standalonePrice: 65,
+    bundlePrice: 65,
     requiredSteps: ["carrier-identity", "service-specifics"],
     expectedTimeline: "Same business day when ordered with your information during business hours",
   },
@@ -179,7 +181,9 @@ export const SERVICES: Record<ServiceKey, ServiceDef> = {
     name: "UCR registration",
     blurb: "Unified Carrier Registration. Government fee varies by fleet bracket.",
     priceKind: "ucr",
-    standalonePrice: 80, // brackets above 0-2; 0-2 is UCR_SMALL_FLEET_STANDALONE_FEE ($54)
+    // The lowest (0-2 bracket) fee; each bracket's actual fee is its
+    // `serviceFee` in UCR_GOV_FEE_BRACKETS.
+    standalonePrice: UCR_SMALL_FLEET_STANDALONE_FEE,
     // Bundles bake in the 0-2 bracket and give no UCR discount (owner
     // decision 2026-09-28), so the in-bundle fee equals the 0-2 standalone fee.
     bundlePrice: UCR_SMALL_FLEET_STANDALONE_FEE,
@@ -440,17 +444,18 @@ export const QUICK_BUY_UPSELL_REASON: Record<QuickBuyServiceKey, string> = {
 };
 
 // ---- UCR government-fee brackets (client-pricing-v2-2026-07-10.md §10) ------
-// The Tech Rig SERVICE fee is $80 standalone, except the 0-2 bracket and
-// in-bundle fee (UCR_SMALL_FLEET_STANDALONE_FEE, $54, above SERVICES); the
-// GOVERNMENT fee depends on the power-unit bracket and is disclosed separately,
-// never blended. Every bracket now has a published fee (no manual-review cap).
-export const UCR_GOV_FEE_BRACKETS: { tier: string; maxUnits: number | null; govFee: number }[] = [
-  { tier: "0-2", maxUnits: 2, govFee: 46 },
-  { tier: "3-5", maxUnits: 5, govFee: 138 },
-  { tier: "6-20", maxUnits: 20, govFee: 276 },
-  { tier: "21-100", maxUnits: 100, govFee: 963 },
-  { tier: "101-1000", maxUnits: 1000, govFee: 4592 },
-  { tier: "1001+", maxUnits: null, govFee: 44836 },
+// Each bracket carries the Tech Rig SERVICE fee (owner, 2026-12-03: tiered;
+// the in-bundle fee is the 0-2 one, UCR_SMALL_FLEET_STANDALONE_FEE) and the
+// GOVERNMENT fee for that power-unit count. Quick-buy charges and the public
+// site shows the two as one total; /apply still lists the government fee as
+// its own line. Every bracket has a published fee (no manual-review cap).
+export const UCR_GOV_FEE_BRACKETS: { tier: string; maxUnits: number | null; serviceFee: number; govFee: number }[] = [
+  { tier: "0-2", maxUnits: 2, serviceFee: UCR_SMALL_FLEET_STANDALONE_FEE, govFee: 46 },
+  { tier: "3-5", maxUnits: 5, serviceFee: 55, govFee: 138 },
+  { tier: "6-20", maxUnits: 20, serviceFee: 100, govFee: 276 },
+  { tier: "21-100", maxUnits: 100, serviceFee: 200, govFee: 963 },
+  { tier: "101-1000", maxUnits: 1000, serviceFee: 500, govFee: 4592 },
+  { tier: "1001+", maxUnits: null, serviceFee: 1000, govFee: 44836 },
 ];
 
 /** What Tech Rig actually earns on a filing line: the quick-buy UCR price
@@ -467,13 +472,17 @@ export function netRevenue(line: { service_key: string; price_amount: number | n
 /** The 0-2 bracket government fee every bundle bakes into its itemized total. */
 export const UCR_BUNDLE_BASELINE_GOV_FEE = UCR_GOV_FEE_BRACKETS[0].govFee;
 
-export function ucrGovFeeBracket(powerUnits: number | null | undefined): { tier: string; govFee: number | null } {
+export function ucrGovFeeBracket(powerUnits: number | null | undefined): {
+  tier: string;
+  serviceFee: number | null;
+  govFee: number | null;
+} {
   const n = powerUnits == null || !Number.isFinite(powerUnits) || Number(powerUnits) < 0 ? null : Number(powerUnits);
-  if (n == null) return { tier: "unknown", govFee: null };
+  if (n == null) return { tier: "unknown", serviceFee: null, govFee: null };
   const bracket =
     UCR_GOV_FEE_BRACKETS.find((b) => b.maxUnits == null || n <= b.maxUnits) ??
     UCR_GOV_FEE_BRACKETS[UCR_GOV_FEE_BRACKETS.length - 1];
-  return { tier: bracket.tier, govFee: bracket.govFee };
+  return { tier: bracket.tier, serviceFee: bracket.serviceFee, govFee: bracket.govFee };
 }
 
 export type UcrResult = {
@@ -489,14 +498,10 @@ export function calculateUcr(
   powerUnits: number | null | undefined,
   context: "standalone" | "bundle" = "standalone",
 ): UcrResult {
-  const { tier, govFee } = ucrGovFeeBracket(powerUnits);
+  const bracket = ucrGovFeeBracket(powerUnits);
+  const { tier, govFee } = bracket;
   if (govFee == null) return { tier, serviceFee: null, govFee: null, manualReview: true };
-  const serviceFee =
-    context === "bundle"
-      ? SERVICES.ucr.bundlePrice ?? null
-      : tier === "0-2"
-        ? UCR_SMALL_FLEET_STANDALONE_FEE
-        : SERVICES.ucr.standalonePrice ?? null;
+  const serviceFee = context === "bundle" ? SERVICES.ucr.bundlePrice ?? null : bracket.serviceFee;
   return { tier, serviceFee, govFee, manualReview: false };
 }
 
@@ -629,8 +634,8 @@ export function getBundleBreakdown(key: BundleKey): BundleBreakdown {
   const def = BUNDLES[key];
   const lines: BundleLine[] = def.includes.map((svcKey) => {
     const svc = SERVICES[svcKey];
-    // Bundles assume the UCR 0-2 bracket, whose standalone fee is the $54
-    // small-fleet fee, not the $80 larger-bracket fee.
+    // Bundles assume the UCR 0-2 bracket, so compare against that bracket's
+    // standalone fee, not a larger bracket's.
     const standalone = svcKey === "ucr" ? UCR_SMALL_FLEET_STANDALONE_FEE : svc.standalonePrice ?? 0;
     const bundle = svc.bundlePrice ?? 0;
     return { key: svcKey, label: svc.bundleLabel ?? svc.name, standalone, bundle, discount: standalone - bundle };
@@ -866,8 +871,8 @@ export function computePricing(selected: ServiceKey[], ctx: PricingContext): Pri
  *  hardcoded) so it stays correct if that price ever changes. Quick-buy only
  *  — /apply and the four fixed bundles are untouched.
  *
- *  With BOC-3 at $50 (2026-10-28) and the 0-2 UCR service fee at $54, the
- *  pair's normal price ($50 + $54 + $46 = $150) is already below the combo,
+ *  With BOC-3 at $65 and the 0-2 UCR service fee at $42 (2026-12-03), the
+ *  pair's normal price ($65 + $42 + $46 = $153) is already below the combo,
  *  so the combo would never discount. computeQuickBuyPricing applies it only when it actually
  *  lowers the UCR line, which today means never; the carrier pays the normal
  *  price. */

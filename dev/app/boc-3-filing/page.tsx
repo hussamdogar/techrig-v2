@@ -35,12 +35,12 @@ export const metadata: Metadata = {
     absolute: "BOC-3 Filing for Trucking: Process Agent | Tech Rig",
   },
   description:
-    "BOC-3 filing done today. As an FMCSA-listed blanket process agent, Tech Rig files your BOC-3 across all 50 states for $50, one time, so your authority can activate.",
+    "BOC-3 filing done today. As an FMCSA-listed blanket process agent, Tech Rig files your BOC-3 across all 50 states for $65, one time, so your authority can activate.",
   alternates: { canonical: "/boc-3-filing/" },
   openGraph: {
     title: "BOC-3 Filing for Trucking: Process Agent",
     description:
-      "BOC-3 filing done today. As an FMCSA-listed blanket process agent, Tech Rig files your BOC-3 across all 50 states for $50, one time, so your authority can activate.",
+      "BOC-3 filing done today. As an FMCSA-listed blanket process agent, Tech Rig files your BOC-3 across all 50 states for $65, one time, so your authority can activate.",
     url: "/boc-3-filing/",
     type: "website",
   },
@@ -54,7 +54,7 @@ const faqs: Faq[] = [
   },
   {
     q: "How much does a BOC-3 cost?",
-    a: "$50, one time, with no annual renewal fee.",
+    a: "$65, one time, with no annual renewal fee.",
   },
   {
     q: "Do I have to renew my BOC-3 every year?",
@@ -96,7 +96,7 @@ export default function Boc3FilingPage() {
             slug: "/boc-3-filing/",
             description:
               "Tech Rig files your BOC-3 designating a blanket process agent across all 50 states, so your operating authority can activate.",
-            price: 50,
+            price: pricing["/boc-3-filing/"].amount,
           }),
           breadcrumbNode([
             { name: "Home", slug: "/" },
@@ -148,7 +148,7 @@ export default function Boc3FilingPage() {
                   DGR Tech Rig LLC is officially listed by FMCSA as a BOC-3 blanket
                   process-agent company
                 </span>
-                , so we can file your BOC-3 across all 50 states, for $50, one
+                , so we can file your BOC-3 across all 50 states, for $65, one
                 time.{" "}
                 <TrackedAnchor
                   href={site.fmcsaListingUrl}
@@ -317,7 +317,7 @@ export default function Boc3FilingPage() {
               className="border-0 bg-transparent px-0 py-0"
             />
             <p className="text-slate">
-              $50, one time, with no annual renewal fee.
+              $65, one time, with no annual renewal fee.
             </p>
             <Link href={applyHref} className={`${buttonVariants({ variant: "secondary", size: "md" })} w-full lg:w-auto`}>
               File my BOC-3
