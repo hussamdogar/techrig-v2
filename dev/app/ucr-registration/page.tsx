@@ -242,10 +242,6 @@ export default function UcrRegistrationPage() {
               ))}
             </tbody>
           </table>
-          <p className="mt-3 text-sm text-slate">
-            2026 registration year; fees were unchanged from 2025. Source: the UCR
-            Plan fee-bracket schedule.
-          </p>
 
           <p className="mt-6 text-slate">
             What this means for you: the most common mistake we fix is a carrier
